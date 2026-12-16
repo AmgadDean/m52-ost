@@ -33,7 +33,7 @@ jobs:
 
       - name: Configure M52 kernel
         run: |
-          make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- m52xq_eur_open_defconfig
+          make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- vendor/m52xq_eur_open_defconfig
           scripts/config --file out/.config -e KSU -e KSU_KPROBE_HOOKS -e KPROBES -e KPROBE_EVENTS
           make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -q '^CONFIG_KSU=y' out/.config
