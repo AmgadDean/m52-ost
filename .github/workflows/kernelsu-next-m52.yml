@@ -23,6 +23,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential clang-14 flex libelf-dev libncurses-dev libssl-dev lld-14 llvm-14 python3 dwarves gcc-aarch64-linux-gnu
+          # Linux 5.4 Kconfig probes the unversioned linker name.
+          sudo ln -sf "$(command -v ld.lld-14)" /usr/local/bin/ld.lld
+          ld.lld --version
 
       - name: Integrate KernelSU-Next (legacy)
         run: |
