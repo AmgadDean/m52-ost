@@ -37,10 +37,10 @@ jobs:
       - name: Configure M52 kernel
         run: |
           make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- vendor/m52xq_eur_open_defconfig
-          scripts/config --file out/.config -e KSU -e KSU_KPROBE_HOOKS -e KPROBES -e KPROBE_EVENTS
+          scripts/config --file out/.config -e KSU -e KSU_SYSCALL_TABLE_HOOK -e KPROBES -e KPROBE_EVENTS
           make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -q '^CONFIG_KSU=y' out/.config
-          grep -q '^CONFIG_KSU_KPROBE_HOOKS=y' out/.config
+          grep -q '^CONFIG_KSU_SYSCALL_TABLE_HOOK=y' out/.config
 
       - name: Build kernel and device trees
         run: |
