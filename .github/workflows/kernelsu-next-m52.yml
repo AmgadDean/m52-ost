@@ -1,4 +1,5 @@
 name: KernelSU-Next M52 Kernel Build
+# Rebuild trigger after the path_umount duplicate-backport cleanup.
 
 on:
   push:
