@@ -1,0 +1,55 @@
+name: KernelSU-Next M52 Kernel Build
+
+on:
+  push:
+    branches:
+      - kernelsu-next-m52
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential clang-14 flex libelf-dev libncurses-dev libssl-dev lld-14 llvm-14 python3 dwarves gcc-aarch64-linux-gnu
+
+      - name: Integrate KernelSU-Next (legacy)
+        run: |
+          curl -LSs https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh | bash -s legacy
+          test -L drivers/kernelsu
+          grep -q 'kernelsu' drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig
+
+      - name: Configure M52 kernel
+        run: |
+          make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- m52xq_eur_open_defconfig
+          scripts/config --file out/.config -e KSU -e KSU_KPROBE_HOOKS -e KPROBES -e KPROBE_EVENTS
+          make O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          grep -q '^CONFIG_KSU=y' out/.config
+          grep -q '^CONFIG_KSU_KPROBE_HOOKS=y' out/.config
+
+      - name: Build kernel and device trees
+        run: |
+          make -j2 O=out ARCH=arm64 LLVM=-14 CROSS_COMPILE=aarch64-linux-gnu- Image.gz dtbs
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernelsu-next-m52-${{ github.sha }}
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/dts/**/*.dtb
+            out/.config
+          if-no-files-found: error
+          retention-days: 14
